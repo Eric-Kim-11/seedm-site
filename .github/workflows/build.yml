@@ -14,7 +14,7 @@ on:
 
 # GitHub Pages 배포에 필요한 권한
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -63,3 +63,21 @@ jobs:
       - name: GitHub Pages 배포
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # GitHub는 커밋이 60일 없으면 스케줄 워크플로를 자동 비활성화한다(2026-08 사고: 릴리즈 페이지 3.5개월 멈춤).
+  # 마지막 커밋이 30일 넘었으면 빈 커밋 1개를 남긴다. GITHUB_TOKEN 푸시는 워크플로를 재실행하지 않는다.
+  keepalive:
+    needs: deploy
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 30일 넘게 커밋 없으면 빈 커밋
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt 2592000 ]; then
+            git config user.name "github-actions"
+            git config user.email "actions@users.noreply.github.com"
+            git commit --allow-empty -m "chore: keepalive (60일 비활성 자동중지 방지)"
+            git push
+          fi
