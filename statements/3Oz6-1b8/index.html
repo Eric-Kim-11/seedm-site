@@ -4,7 +4,7 @@
 <style>
 :root{--bg:#111;--card:#0a0a0a;--line:#262626;--line2:#3a3a3a;--fg:#fff;--mute:#a7a7a7;--mute2:#c2c2c2;--accent:#FF6A00;--seg1:#2b2b2b;--seg2:#5c5c5c;--seg3:#a7a7a7;--ok-bg:#1b2a1b;--ok-line:#2e6b2e;--ok:#8fe08f}
 @media print{:root{--bg:#fff;--card:#fff;--line:#ddd;--line2:#bbb;--fg:#111;--mute:#666;--mute2:#444;--seg1:#ccc;--seg2:#999;--seg3:#666;--ok-bg:#eef7ee;--ok-line:#9c9;--ok:#262}.no-print{display:none}section{break-inside:avoid}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:'Noto Sans KR',system-ui,sans-serif;font-size:15px;line-height:1.5;padding:40px 16px 56px}
+*{box-sizing:border-box}body{margin:0;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--fg);font-family:'Noto Sans KR',system-ui,sans-serif;font-size:15px;line-height:1.5;padding:40px 16px 56px}
 .wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
 header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
 .kicker{font-family:Montserrat,sans-serif;font-weight:700;font-size:15px;letter-spacing:.04em;color:var(--accent)}h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.01em}
@@ -31,7 +31,10 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;fo
 
 <section><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:baseline"><div class="cap">공연 개요</div><div class="sub">정산 기준 위얼라이브 정산내역서 (2026.09.29)</div></div>
 <div style="font-size:26px;font-weight:700;letter-spacing:-.01em">CHAN 1st Concert — Chan</div>
-<div class="grid"><div class="kv"><div class="l">일시</div><div class="v">2026.09.12 (토)</div></div><div class="kv"><div class="l">장소</div><div class="v">노들섬 라이브하우스</div></div><div class="kv"><div class="l">기획 · 주최</div><div class="v">주식회사 위얼라이브</div></div><div class="kv"><div class="l">계약 형태</div><div class="v">공연 섭외 대행 (에이전시 계약 · 수수료 50%)</div></div><div class="kv"><div class="l">관객</div><div class="v">티켓 648매 · 초대 48석</div></div><div class="kv"><div class="l">배분율 (아티스트 : 시드엑스)</div><div class="v">50 : 50 (직접 비용 차감 후)</div></div></div></section>
+<div class="grid"><div class="kv"><div class="l">일시</div><div class="v">2026.09.12
+(토)</div></div><div class="kv"><div class="l">장소</div><div class="v">노들섬 라이브하우스</div></div><div class="kv"><div class="l">기획 · 주최</div><div class="v">주식회사 위얼라이브</div></div><div class="kv"><div class="l">계약 형태</div><div class="v">공연 섭외 대행
+(에이전시 계약 · 수수료 50%)</div></div><div class="kv"><div class="l">관객</div><div class="v">티켓 648매 · 초대 48석</div></div><div class="kv"><div class="l">배분율 (아티스트 : 시드엑스)</div><div class="v">50 : 50
+(직접 비용 차감 후)</div></div></div></section>
 
 <section class="hero"><div class="big"><div class="cap" style="color:var(--accent)">아티스트 실수령금</div><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><div class="num huge">0</div><div style="font-size:24px;font-weight:700">원</div></div><div style="font-size:14px;color:var(--mute2)">정산 입금 17,542,102원보다 직접 비용 21,148,242원이 커서 배분 대상이 없습니다 · 적자 3,606,140원은 시드엑스 부담</div></div>
 <div class="side"><div class="kv"><div class="l">정산자료 전달</div><div class="v"><span class="num" style="font-size:24px">2026.12.15</span></div></div><div class="kv"><div class="l">시드엑스 부담액</div><div class="v">3,606,140원</div></div><div class="kv"><div class="l">상태</div><div class="v">지급액 없음</div></div></div></section>
