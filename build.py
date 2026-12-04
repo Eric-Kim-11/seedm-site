@@ -221,6 +221,10 @@ def build():
     cleanup_art(keep)
 
     WEBSITE_DIR.mkdir(parents=True, exist_ok=True)
+    # 공연정산서 정적 페이지(statements/<token>/)는 레포에 커밋된 그대로 website/ 아래로 복사 — 신디 concert_site.py가 생성·푸시
+    if (BASE / "statements").exists():
+        import shutil
+        shutil.copytree(BASE / "statements", WEBSITE_DIR / "statements", dirs_exist_ok=True)
     html = render_index(today_rel, yest_rel, week_rel, now=now)
     (WEBSITE_DIR / "index.html").write_text(html, encoding="utf-8")
     print(f"🌐 빌드 완료 [{now:%Y-%m-%d %H:%M}] "
