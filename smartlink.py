@@ -33,6 +33,7 @@ DSP_NAMES = {  # (ko, 그 외) 표기. 새 DSP는 여기에 한 줄만 추가
     "apple_music": ("Apple Music", "Apple Music"), "itunes": ("iTunes", "iTunes"),
     "line_music": ("LINE MUSIC", "LINE MUSIC"), "amazon_music": ("Amazon Music", "Amazon Music"),
 }
+ICON_DSPS = ["melon", "genie", "bugs", "flo", "vibe", "youtube_music", "spotify", "apple_music", "line_music"]   # assets/dsp/<key>.png
 VERB = {"ko": "듣기", "ja": "聴く", "en": "Listen"}
 ALL_DSPS = list(DSP_NAMES)
 UA = {"User-Agent": "Mozilla/5.0 (SeedM smartlink)"}
@@ -206,12 +207,16 @@ def _links_json(rel):
     return json.dumps({d: v for d, v in rel["links"].items() if v}, ensure_ascii=False).replace("</", "<\\/")
 
 
+def _icon(d, up="../../"):
+    return f'<img class="ic" src="{up}dsp/{d}.png" alt="" width="28" height="28">' if d in ICON_DSPS else f'<i class="ic">{escape(DSP_NAMES[d][1][0])}</i>'
+
+
 def _buttons(release, profile, profiles):
     lang = 0 if profile["lang"] == "ko" else 1
     verb = VERB.get(profile["lang"], VERB["en"])
     return "".join(
         f'<a class="btn" data-dsp="{d}" href="{escape(u)}" target="_blank" rel="noopener">'
-        f'<span>{escape(DSP_NAMES[d][lang])}</span><em>{verb}</em></a>' for d, u in ordered(release, profile, profiles))
+        f'{_icon(d)}<span>{escape(DSP_NAMES[d][lang])}</span><em>{verb}</em></a>' for d, u in ordered(release, profile, profiles))
 
 
 STYLE = """@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300..800&display=swap');
@@ -229,6 +234,8 @@ h1{font-size:22px;font-weight:700;margin:22px 0 4px;letter-spacing:-.3px}
 .artist{font-size:14px;color:var(--muted);margin-bottom:22px}
 .btn{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;margin-bottom:10px;border:1px solid var(--border);border-radius:10px;background:#181818;color:var(--fg);text-decoration:none;font-size:15px;font-weight:600}
 .btn:active,.btn:hover{border-color:var(--accent)}
+.btn{gap:12px}.btn span{flex:1}.ic{width:28px;height:28px;border-radius:7px;flex:none;display:block}
+i.ic{background:#262626;color:#8a8a8a;font-size:13px;font-weight:700;font-style:normal;display:flex;align-items:center;justify-content:center}
 .btn em{font-style:normal;font-size:12px;color:var(--accent)}
 .list a{display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);color:var(--fg);text-decoration:none;font-size:15px}
 .list img{width:56px;height:56px;border-radius:6px;object-fit:cover;background:var(--card)}
@@ -260,6 +267,7 @@ var p=pick(),box=document.getElementById('btns'),ko=p.lang==='ko',verb=D.verb[p.
 box.innerHTML='';
 order(p).forEach(function(x){
   var a=document.createElement('a');a.className='btn';a.href=x[1];a.target='_blank';a.rel='noopener';a.setAttribute('data-dsp',x[0]);
+  var ic=document.createElement(D.icons.indexOf(x[0])>=0?'img':'i');ic.className='ic';if(ic.tagName==='IMG'){ic.src='../../dsp/'+x[0]+'.png';ic.alt='';ic.width=28;ic.height=28}else{ic.textContent=D.names[x[0]][1].charAt(0)}a.appendChild(ic);
   var s=document.createElement('span');s.textContent=D.names[x[0]][ko?0:1];var e=document.createElement('em');e.textContent=verb;
   a.appendChild(s);a.appendChild(e);box.appendChild(a);
 });
@@ -295,7 +303,7 @@ def render_release(rel, profiles, beacon=""):
     img_abs = f"{SITE_URL}{quote(cover)}" if cover else ""
     cover_html = f'<div class="cover"><img src="../../{escape(cover)}" alt="{escape(rel["title"])}"></div>' if cover else '<div class="cover"></div>'
     data = {"profiles": profiles, "links": {d: v for d, v in rel["links"].items() if v}, "override": rel.get("order_override") or {},
-            "kr": sorted(KR_DSPS), "all": ALL_DSPS, "names": DSP_NAMES, "verb": VERB, "slug": rel["slug"], "beacon": beacon}
+            "kr": sorted(KR_DSPS), "all": ALL_DSPS, "names": DSP_NAMES, "verb": VERB, "icons": ICON_DSPS, "slug": rel["slug"], "beacon": beacon}
     dj = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (_head(title, f'{rel["artist"]}의 「{rel["title"]}」 — 지금 들어보세요 · Listen now', img_abs, url)
             + f'<body>{_top("../../")}<main>{cover_html}<h1>{escape(rel["title"])}</h1><div class="artist">{escape(rel["artist"])}</div>'
@@ -347,6 +355,7 @@ def write_site(releases, website, profiles, beacon=""):
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(render_artist(artist, aslug, rels), encoding="utf-8")
     shutil.copyfile(Path(__file__).parent / "assets" / "seedm_logo.png", website / "seedm_logo.png")
+    shutil.copytree(Path(__file__).parent / "assets" / "dsp", website / "dsp", dirs_exist_ok=True)
     (website / "share").mkdir(parents=True, exist_ok=True)
     (website / "share" / "index.html").write_text(render_share(releases), encoding="utf-8")
 
