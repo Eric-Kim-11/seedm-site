@@ -1,0 +1,4 @@
+{"code": "us", "lang": "en",
+ "timezones": ["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Phoenix", "America/Anchorage", "Pacific/Honolulu", "America/Detroit", "America/Boise"],
+ "languages": ["en-US"],
+ "order": ["spotify", "apple_music", "youtube_music", "amazon_music", "itunes"]}

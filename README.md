@@ -77,3 +77,24 @@ python build.py
 | 시트 이름 | `발매리스트` |
 | 컬럼 | 아티스트 M / 앨범 N / 발매일 O / 곡명 AA |
 | 앨범아트 드라이브 폴더 | `source/drive_handler.py` 의 `ALBUM_ART_FOLDER_ID` |
+
+
+---
+
+## 스마트링크 (발매별 링크 페이지)
+
+발매 목록(New Releases)의 각 앨범이 `/r/<슬러그>/` 스마트링크 페이지로 연결됩니다. 빌드(Actions 하루 3회)마다 자동 생성되고,
+링크·UPC·커버는 AlbumLinks 시트, 애플(kr/jp/us)은 UPC 조회로 채워집니다. 접속 국가별 순서는 `profiles/<국가>.json`, 수동 보정은 `overrides/<슬러그>.json`.
+
+**링크 하나 고치기**
+1. `python smartlink.py set <slug> --dsp line_music --country jp --url https://...`
+2. `python smartlink.py publish` (검증 → 빌드 → 커밋·푸시, 몇 분 뒤 반영)
+3. 확인용 주소: `python smartlink.py urls <slug>` (`?c=jp` 등)
+
+**순서 바꾸기**
+1. `python smartlink.py order <slug> --country jp --order apple_music,itunes,line_music,spotify`
+2. `python smartlink.py publish`
+3. 새 국가 추가는 `profiles/tw.json` 파일 하나만 추가 (code·lang·order·timezones·languages)
+
+그 밖: `status [slug]`(누락 링크), `rename <slug> <새슬러그>`(옛 주소는 새 주소로 이동), `recollect [slug]`(애플 재조회), `--json` 지원, `publish --dry-run`(커밋·푸시 없이 검증+빌드).
+인증: `GOOGLE_CREDENTIALS_FILE` 환경변수 또는 `credentials/google_credentials.json`. 테스트: `python3 -m unittest discover -s tests`

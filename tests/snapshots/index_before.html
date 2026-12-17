@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="1800">
+<title>SeedM — New Releases</title>
+<style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400..800;1,400..700&display=swap');
+/* ── 색 테마 (seedm.net 홈페이지 톤에 맞춤) ──
+   배경 톤만 바꾸려면 아래 --bg 한 줄만 수정하면 전체가 따라옵니다. */
+:root{
+  --bg:#111111;      /* 페이지 배경 — 홈페이지 배경색과 동일 */
+  --fg:#f5f5f5;      /* 기본 글자 */
+  --muted:#8a8a8a;   /* 보조 글자(아티스트·날짜·카운트) */
+  --card:#1c1c1c;    /* 앨범아트 빈자리 배경 */
+  --border:#262626;  /* 구분선 */
+  --chip:#222222;    /* 트랙수 칩 배경 */
+  --accent:#00b8ff;  /* 포인트색 — 홈페이지 시안 */
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--bg);color:var(--fg);font-family:'Montserrat','Pretendard Variable',-apple-system,sans-serif;}
+body{min-height:100vh;padding:64px 24px 80px;}
+main{max-width:1400px;margin:0 auto;}
+.hero{margin-bottom:56px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--border);padding-bottom:18px;}
+.hero h1{font-size:48px;font-weight:700;letter-spacing:0;}  /* seedm.net/music PORTFOLIO와 동일(48px/700/Montserrat) */
+.hero .date{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;}
+.section{margin-bottom:56px;}
+.section:last-child{margin-bottom:0;}
+.section-head{display:flex;align-items:baseline;gap:10px;margin-bottom:24px;}
+.section-head h2{font-size:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.section-head .count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:32px 22px;}  /* 앨범아트 크기: minmax 첫값(300px) 키우면 더 커지고 단수 줄어듦 */
+.card{display:block;text-decoration:none;color:inherit;}
+.art{position:relative;aspect-ratio:1;background:var(--card);border-radius:6px;overflow:hidden;}
+.art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease;}
+.card:hover .art img{transform:scale(1.04);}
+.art-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:200;color:#333;}
+/* 호버 트랙리스트 */
+.tracklist{position:absolute;inset:0;background:rgba(0,0,0,.82);color:#fff;opacity:0;transition:opacity .25s ease;
+  display:flex;align-items:center;padding:18px;pointer-events:none;backdrop-filter:blur(2px);}
+.card:hover .tracklist{opacity:1;}
+.tracklist ol{list-style:decimal inside;font-size:12px;line-height:1.9;max-height:100%;overflow:hidden;}
+.tracklist .more{list-style:none;color:var(--accent);margin-top:4px;}
+/* D-day 뱃지 */
+.dday{position:absolute;top:10px;left:10px;background:var(--accent);color:#001a24;font-size:11px;font-weight:800;
+  padding:3px 8px;border-radius:6px;letter-spacing:.3px;}
+.meta{padding:11px 2px 0;}
+.album{font-size:14px;font-weight:600;margin-bottom:3px;letter-spacing:-0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.artist{font-size:12px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.date{font-size:10px;color:var(--muted);letter-spacing:.5px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px;}
+.track-count{background:var(--chip);color:var(--muted);padding:1px 6px;border-radius:4px;font-size:10px;}
+.empty{grid-column:1/-1;padding:32px 0;color:#444;font-size:13px;}
+footer{margin-top:72px;border-top:1px solid var(--border);padding-top:18px;font-size:11px;color:var(--muted);letter-spacing:.5px;}
+/* 모바일 반응형 */
+@media (max-width:640px){
+  body{padding:40px 16px 56px;}
+  .grid{grid-template-columns:repeat(2,1fr);gap:20px 12px;}
+  .hero{margin-bottom:36px;flex-direction:column;gap:4px;}
+  .hero h1{font-size:32px;}
+  .section{margin-bottom:40px;}
+  /* 터치기기: 호버 불가 → 탭 시 트랙리스트 노출 */
+  .card:active .tracklist{opacity:1;}
+}
+@media (hover:none){ .track-count{display:inline-block;} }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero"><h1>NEW RELEASES</h1><div class="date">2026.06.02</div></div>
+  <section class="section">
+  <header class="section-head"><h2>Today</h2><span class="count">2</span></header>
+  <div class="grid"><a class="card" href="https://www.youtube.com/results?search_query=DIAN+topic" target="_blank" rel="noopener" title="DIAN · YouTube Topic">
+  <div class="art"><div class="art-placeholder">L</div><div class="tracklist"><ol><li>LOVE</li><li>LOVE (Inst.)</li></ol></div></div>
+  <div class="meta">
+    <div class="album">LOVE</div>
+    <div class="artist">DIAN</div>
+    <div class="date">2026-06-02 <span class="track-count">2곡</span></div>
+  </div>
+</a>
+<a class="card" href="https://www.youtube.com/@yerin" target="_blank" rel="noopener" title="우예린 · YouTube Topic">
+  <div class="art"><img src="art/x.jpg" alt="Midnight Blue" loading="lazy"><div class="tracklist"><ol><li>Midnight Blue</li><li>Rainy Window</li></ol></div></div>
+  <div class="meta">
+    <div class="album">Midnight Blue</div>
+    <div class="artist">우예린</div>
+    <div class="date">2026-06-02 <span class="track-count">2곡</span></div>
+  </div>
+</a></div>
+</section><section class="section">
+  <header class="section-head"><h2>Yesterday</h2><span class="count">1</span></header>
+  <div class="grid"><a class="card" href="https://www.youtube.com/results?search_query=Moody+Trio+topic" target="_blank" rel="noopener" title="Moody Trio · YouTube Topic">
+  <div class="art"><div class="art-placeholder">B</div><div class="tracklist"><ol><li>Intro</li><li>Diary</li></ol></div></div>
+  <div class="meta">
+    <div class="album">Blue Note Diary</div>
+    <div class="artist">Moody Trio</div>
+    <div class="date">2026-06-01 <span class="track-count">2곡</span></div>
+  </div>
+</a></div>
+</section><section class="section">
+  <header class="section-head"><h2>This Week</h2><span class="count">4</span></header>
+  <div class="grid"><a class="card" href="https://www.youtube.com/results?search_query=DIAN+topic" target="_blank" rel="noopener" title="DIAN · YouTube Topic">
+  <div class="art"><div class="art-placeholder">L</div><div class="tracklist"><ol><li>LOVE</li><li>LOVE (Inst.)</li></ol></div></div>
+  <div class="meta">
+    <div class="album">LOVE</div>
+    <div class="artist">DIAN</div>
+    <div class="date">2026-06-02 <span class="track-count">2곡</span></div>
+  </div>
+</a>
+<a class="card" href="https://www.youtube.com/@yerin" target="_blank" rel="noopener" title="우예린 · YouTube Topic">
+  <div class="art"><img src="art/x.jpg" alt="Midnight Blue" loading="lazy"><div class="tracklist"><ol><li>Midnight Blue</li><li>Rainy Window</li></ol></div></div>
+  <div class="meta">
+    <div class="album">Midnight Blue</div>
+    <div class="artist">우예린</div>
+    <div class="date">2026-06-02 <span class="track-count">2곡</span></div>
+  </div>
+</a>
+<a class="card" href="https://www.youtube.com/results?search_query=Moody+Trio+topic" target="_blank" rel="noopener" title="Moody Trio · YouTube Topic">
+  <div class="art"><div class="art-placeholder">B</div><div class="tracklist"><ol><li>Intro</li><li>Diary</li></ol></div></div>
+  <div class="meta">
+    <div class="album">Blue Note Diary</div>
+    <div class="artist">Moody Trio</div>
+    <div class="date">2026-06-01 <span class="track-count">2곡</span></div>
+  </div>
+</a>
+<a class="card" href="https://www.youtube.com/results?search_query=%EB%85%B8%EC%9D%84+topic" target="_blank" rel="noopener" title="노을 · YouTube Topic">
+  <div class="art"><div class="art-placeholder">S</div><div class="tracklist"><ol><li>Sunset</li></ol></div></div>
+  <div class="meta">
+    <div class="album">Sunset</div>
+    <div class="artist">노을</div>
+    <div class="date">2026-05-29 <span class="track-count">1곡</span></div>
+  </div>
+</a></div>
+</section>
+</main>
+<script>
+/* 아임웹 등 부모 페이지 iframe 높이 자동조정용: 본문 높이를 부모로 전달 */
+(function(){
+  function postH(){ try{ parent.postMessage({seedmHeight: document.body.scrollHeight}, '*'); }catch(e){} }
+  window.addEventListener('load', postH);
+  window.addEventListener('resize', postH);
+  setInterval(postH, 1500);
+})();
+</script>
+</body>
+</html>

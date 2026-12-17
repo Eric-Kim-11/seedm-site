@@ -42,7 +42,8 @@ def _render_card(r: dict, today: datetime, upcoming: bool = False) -> str:
     artist = escape(r["artist"])
     album = escape(r["album"])
     date = escape(r.get("release_date", ""))
-    link = youtube_topic_url(r["artist"], r.get("yt_channel"))
+    link = r.get("smartlink") or youtube_topic_url(r["artist"], r.get("yt_channel"))
+    title = "" if r.get("smartlink") else f" · YouTube Topic"
 
     # 앨범아트
     if r.get("art_url"):
@@ -64,7 +65,7 @@ def _render_card(r: dict, today: datetime, upcoming: bool = False) -> str:
 
     dday = _d_day_badge(date, today) if upcoming else ""
 
-    return f"""<a class="card" href="{link}" target="_blank" rel="noopener" title="{artist} · YouTube Topic">
+    return f"""<a class="card" href="{link}" target="_blank" rel="noopener" title="{artist}{title}">
   <div class="art">{art_inner}{track_overlay}{dday}</div>
   <div class="meta">
     <div class="album">{album}</div>
