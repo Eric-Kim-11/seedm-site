@@ -1,0 +1,20 @@
+{
+  "upc": "8800424310776",
+  "display_slug": "ChoSeimeitai",
+  "aliases": [
+    "rag_pound"
+  ],
+  "links": {
+    "line_music": {
+      "jp": "https://lin.ee/sNNSgUv"
+    }
+  },
+  "order_override": {
+    "jp": [
+      "apple_music",
+      "itunes",
+      "line_music",
+      "spotify"
+    ]
+  }
+}

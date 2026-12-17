@@ -174,6 +174,28 @@ def cleanup_art(keep: set):
     return removed
 
 
+def build_smartlinks(listed, today_str):
+    """스마트링크 페이지(/r, /a) 생성 + 목록 카드 링크 교체. 실패해도 기존 목록 페이지는 그대로(유튜브 링크 유지)."""
+    import json
+    import smartlink
+    cache_f = BASE / "data" / "apple_cache.json"
+    try:
+        cache = json.loads(cache_f.read_text(encoding="utf-8")) if cache_f.exists() else {}
+        releases = smartlink.build_releases(
+            listed, smartlink.load_albumlinks(CREDENTIALS), smartlink.load_overrides(), today_str, cache=cache)
+        for rel in releases.values():
+            smartlink.fetch_cover(rel, WEBSITE_DIR, ART_DIR)
+        smartlink.write_site(releases, WEBSITE_DIR, smartlink.load_profiles(), smartlink.BEACON_URL)
+        m = smartlink.release_link_map(releases)
+        for r in listed:
+            r["smartlink"] = m.get((smartlink._norm(r["artist"]), smartlink._norm(r["album"])))
+        cache_f.parent.mkdir(exist_ok=True)
+        cache_f.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"🔗 스마트링크 {len(releases)}건 생성, 목록 연결 {sum(1 for r in listed if r.get('smartlink'))}건")
+    except Exception as e:   # ponytail: 어떤 실패도 목록 페이지를 막지 않음. 로그만 남김
+        print(f"⚠ 스마트링크 생성 실패(기존 목록은 정상): {type(e).__name__}: {e}")
+
+
 def build():
     from sheet_handler import SheetHandler
     from drive_handler import DriveHandler
@@ -221,6 +243,7 @@ def build():
     cleanup_art(keep)
 
     WEBSITE_DIR.mkdir(parents=True, exist_ok=True)
+    build_smartlinks(today_rel + yest_rel + week_rel, today.strftime("%Y-%m-%d"))
     # 공연정산서 정적 페이지(statements/<token>/)는 레포에 커밋된 그대로 website/ 아래로 복사 — 신디 concert_site.py가 생성·푸시
     if (BASE / "statements").exists():
         import shutil
