@@ -7,6 +7,7 @@ build.py가 호출한다. 외부 의존성 없음(표준 라이브러리 + 기�
 CLI: python smartlink.py status|set|order|rename|urls|recollect|publish  (README 참고)
 """
 import json
+import shutil
 import re
 import time
 import unicodedata
@@ -213,10 +214,14 @@ def _buttons(release, profile, profiles):
         f'<span>{escape(DSP_NAMES[d][lang])}</span><em>{verb}</em></a>' for d, u in ordered(release, profile, profiles))
 
 
-STYLE = """:root{--bg:#111;--fg:#f5f5f5;--muted:#8a8a8a;--card:#1c1c1c;--border:#262626;--accent:#00b8ff}
+STYLE = """@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300..800&display=swap');
+:root{--bg:#111;--fg:#f5f5f5;--muted:#8a8a8a;--card:#1c1c1c;--border:#262626;--accent:#00b8ff}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--fg);font-family:Montserrat,'Pretendard Variable',-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif}
-body{min-height:100vh;padding:40px 16px 56px}
+body{min-height:100vh;padding:0 16px 56px}
+.top{max-width:480px;margin:0 auto;padding:22px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);margin-bottom:28px}
+.top img{height:22px;display:block}
+.top a:last-child{font-size:12px;font-weight:400;letter-spacing:.08em;color:var(--muted);text-decoration:none}
 main{max-width:480px;margin:0 auto}
 .cover{aspect-ratio:1;width:100%;background:var(--card);border-radius:8px;overflow:hidden}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
@@ -263,6 +268,12 @@ if(D.beacon)box.addEventListener('click',function(ev){var a=ev.target.closest&&e
 })();"""
 
 
+def _top(up):
+    """홈페이지식 상단바. up = 사이트 루트까지의 상대경로('../../' 등)."""
+    return (f'<div class="top"><a href="https://seedm.net" target="_blank" rel="noopener">'
+            f'<img src="{up}seedm_logo.png" alt="SeedM"></a><a href="https://seedm.net" target="_blank" rel="noopener">seedm.net</a></div>')
+
+
 def _head(title, desc, image, url):
     t, d = escape(title, quote=True), escape(desc, quote=True)
     img = (f'<meta property="og:image" content="{escape(image, quote=True)}">'
@@ -287,7 +298,7 @@ def render_release(rel, profiles, beacon=""):
             "kr": sorted(KR_DSPS), "all": ALL_DSPS, "names": DSP_NAMES, "verb": VERB, "slug": rel["slug"], "beacon": beacon}
     dj = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (_head(title, f'{rel["artist"]}의 「{rel["title"]}」 — 지금 들어보세요 · Listen now', img_abs, url)
-            + f'<body><main>{cover_html}<h1>{escape(rel["title"])}</h1><div class="artist">{escape(rel["artist"])}</div>'
+            + f'<body>{_top("../../")}<main>{cover_html}<h1>{escape(rel["title"])}</h1><div class="artist">{escape(rel["artist"])}</div>'
             f'<div id="btns">{_buttons(rel, g, profiles)}</div>'
             f'<footer><span>Distributed by <a href="https://seedm.net" target="_blank" rel="noopener">SeedM</a></span>'
             f'<a href="../../">New Releases</a> · <a href="../../a/{escape(rel["artist_slug"])}/">{escape(rel["artist"])}</a></footer></main>'
@@ -312,7 +323,7 @@ def render_artist(artist, slug, rels):
     items = "".join(_row(r) for r in rels)
     img = f'{SITE_URL}{quote(top["cover_file"])}' if top.get("cover_file") else ""
     return (_head(artist, f"{artist} — SeedM", img, f"{SITE_URL}a/{slug}/")
-            + f'<body><main><h1>{escape(artist)}</h1><div class="artist">SeedM</div><div class="list">{items}</div>'
+            + f'<body>{_top("../../")}<main><h1>{escape(artist)}</h1><div class="artist">SeedM</div><div class="list">{items}</div>'
             f'<footer><span>Distributed by <a href="https://seedm.net">SeedM</a></span><a href="../../">New Releases</a></footer>'
             f'</main></body></html>')
 
@@ -335,6 +346,7 @@ def write_site(releases, website, profiles, beacon=""):
         d = website / "a" / aslug
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(render_artist(artist, aslug, rels), encoding="utf-8")
+    shutil.copyfile(Path(__file__).parent / "assets" / "seedm_logo.png", website / "seedm_logo.png")
     (website / "share").mkdir(parents=True, exist_ok=True)
     (website / "share" / "index.html").write_text(render_share(releases), encoding="utf-8")
 
@@ -346,10 +358,13 @@ def render_share(releases):
         f'<span><b>{escape(r["title"])}</b><i>{escape(r["artist"])}</i></span>'
         f'<button data-p="../r/{escape(r.get("display_slug") or s, quote=True)}/">링크 복사</button></li>'
         for s, r in sorted(releases.items(), key=lambda kv: (kv[1]["artist"].lower(), kv[1]["title"].lower())))
-    css = ("body{font:15px/1.4 system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px}"
-           "input{width:100%;padding:10px;font-size:16px;box-sizing:border-box}ul{list-style:none;padding:0}"
-           "li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}"
-           "i{display:block;color:#666;font-style:normal}button{padding:6px 12px;cursor:pointer}")
+    css = (STYLE + "main{max-width:640px}.top{max-width:640px}h1{margin-top:0}"
+           "input{width:100%;padding:13px 16px;font:inherit;font-size:16px;color:var(--fg);background:#181818;border:1px solid var(--border);border-radius:10px;margin-bottom:14px}"
+           "input:focus{outline:0;border-color:var(--accent)}ul{list-style:none}"
+           "li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}"
+           "li b{font-weight:600}i{display:block;color:var(--muted);font-style:normal;font-size:13px;margin-top:2px}"
+           "button{padding:8px 14px;font:inherit;font-size:12px;color:var(--accent);background:none;border:1px solid var(--border);border-radius:8px;cursor:pointer;white-space:nowrap}"
+           "button:hover{border-color:var(--accent)}")
     js = ("const q=document.getElementById('q'),L=[...document.querySelectorAll('li')];"
           "q.oninput=()=>L.forEach(l=>l.hidden=!l.dataset.q.includes(q.value.trim().toLowerCase()));"
           "document.querySelectorAll('button').forEach(b=>b.onclick=()=>{"
@@ -357,8 +372,8 @@ def render_share(releases):
           "b.textContent='복사됨 ✓';setTimeout(()=>b.textContent='링크 복사',1500)})")
     return (f'<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="robots" content="noindex">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>SeedM 스마트링크 복사</title>'
-            f'<style>{css}</style></head><body><h1>스마트링크 복사</h1>'
-            f'<input id="q" placeholder="아티스트 또는 앨범 검색" autofocus><ul>{rows}</ul><script>{js}</script></body></html>')
+            f'<style>{css}</style></head><body>{_top("../")}<main><h1>스마트링크 복사</h1>'
+            f'<input id="q" placeholder="아티스트 또는 앨범 검색" autofocus><ul>{rows}</ul></main><script>{js}</script></body></html>')
 
 
 def fetch_cover(rel, website, art_dir):
