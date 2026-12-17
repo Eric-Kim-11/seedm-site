@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import quote, urlparse
 
 BASE = Path(__file__).parent
-SITE_URL = "https://eric-kim-11.github.io/seedm-site/"
+SITE_URL = "https://link.seedm.net/"
 ALBUMLINKS_ID = "1_uToP5RxLHK0i7mGqIMRzY164On-01xFHGe1jE0QiKY"
 BEACON_URL = ""   # 클릭 집계 웹앱 주소(비면 기록 없이 이동만). 설치: docs/click-tracking/TODO 참고(TODO_HUMAN.md 4번)
 SMARTLINK_FROM = "2026-12-01"   # 이 날짜 이후 발매는 목록 창(이번주)이 지나도 페이지 유지 (소급은 값을 낮추면 됨)
