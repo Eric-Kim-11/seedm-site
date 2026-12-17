@@ -335,6 +335,30 @@ def write_site(releases, website, profiles, beacon=""):
         d = website / "a" / aslug
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(render_artist(artist, aslug, rels), encoding="utf-8")
+    (website / "share").mkdir(parents=True, exist_ok=True)
+    (website / "share" / "index.html").write_text(render_share(releases), encoding="utf-8")
+
+
+def render_share(releases):
+    """직원용 링크 복사 페이지(/share/): 검색 + 발매별 복사 버튼. 슬러그를 몰라도 됨."""
+    rows = "".join(
+        f'<li data-q="{escape((r["artist"] + " " + r["title"]).lower(), quote=True)}">'
+        f'<span><b>{escape(r["title"])}</b><i>{escape(r["artist"])}</i></span>'
+        f'<button data-p="../r/{escape(r.get("display_slug") or s, quote=True)}/">링크 복사</button></li>'
+        for s, r in sorted(releases.items(), key=lambda kv: (kv[1]["artist"].lower(), kv[1]["title"].lower())))
+    css = ("body{font:15px/1.4 system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px}"
+           "input{width:100%;padding:10px;font-size:16px;box-sizing:border-box}ul{list-style:none;padding:0}"
+           "li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}"
+           "i{display:block;color:#666;font-style:normal}button{padding:6px 12px;cursor:pointer}")
+    js = ("const q=document.getElementById('q'),L=[...document.querySelectorAll('li')];"
+          "q.oninput=()=>L.forEach(l=>l.hidden=!l.dataset.q.includes(q.value.trim().toLowerCase()));"
+          "document.querySelectorAll('button').forEach(b=>b.onclick=()=>{"
+          "navigator.clipboard.writeText(new URL(b.dataset.p,location.href).href);"
+          "b.textContent='복사됨 ✓';setTimeout(()=>b.textContent='링크 복사',1500)})")
+    return (f'<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="robots" content="noindex">'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>SeedM 스마트링크 복사</title>'
+            f'<style>{css}</style></head><body><h1>스마트링크 복사</h1>'
+            f'<input id="q" placeholder="아티스트 또는 앨범 검색" autofocus><ul>{rows}</ul><script>{js}</script></body></html>')
 
 
 def fetch_cover(rel, website, art_dir):
