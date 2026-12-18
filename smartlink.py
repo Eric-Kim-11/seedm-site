@@ -33,7 +33,7 @@ DSP_NAMES = {  # (ko, 그 외) 표기. 새 DSP는 여기에 한 줄만 추가
     "apple_music": ("Apple Music", "Apple Music"), "itunes": ("iTunes", "iTunes"),
     "line_music": ("LINE MUSIC", "LINE MUSIC"), "amazon_music": ("Amazon Music", "Amazon Music"),
 }
-ICON_DSPS = ["melon", "genie", "bugs", "flo", "vibe", "youtube_music", "spotify", "apple_music", "line_music"]   # assets/dsp/<key>.png
+ICON_DSPS = ["melon", "genie", "bugs", "flo", "vibe", "youtube_music", "spotify", "apple_music", "line_music", "youtube", "itunes", "amazon_music"]   # assets/dsp/<key>.png
 VERB = {"ko": "듣기", "ja": "聴く", "en": "Listen"}
 ALL_DSPS = list(DSP_NAMES)
 UA = {"User-Agent": "Mozilla/5.0 (SeedM smartlink)"}
