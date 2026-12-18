@@ -24,7 +24,7 @@ SMARTLINK_FROM = "2026-12-01"   # 이 날짜 이후 발매는 목록 창(이번�
 
 # AlbumLinks 시트 컬럼(0-base) — 헤더 이름으로 찾음
 SHEET_DSP = {"멜론": "melon", "지니": "genie", "벅스": "bugs", "바이브": "vibe", "플로": "flo",
-             "유튜브뮤직": "youtube", "스포티파이": "spotify", "애플뮤직": "apple_music"}
+             "유튜브뮤직": "youtube", "스포티파이": "spotify", "애플뮤직": "apple_music", "아마존뮤직": "amazon_music"}   # 시트에 열이 없으면 건너뜀
 KR_DSPS = {"melon", "genie", "bugs", "flo", "vibe"}          # 한국 DSP: 해외 프로필에선 맨 아래
 DSP_NAMES = {  # (ko, 그 외) 표기. 새 DSP는 여기에 한 줄만 추가
     "melon": ("멜론", "Melon"), "genie": ("지니", "Genie"), "bugs": ("벅스", "Bugs"),
@@ -146,7 +146,7 @@ def load_albumlinks(creds):
             continue
         links = {}
         for ko, dsp in SHEET_DSP.items():
-            u = clean_url(dsp, r[h[ko]])
+            u = clean_url(dsp, r[h[ko]]) if ko in h else ""
             if u:
                 links[dsp] = {"kr": u} if dsp in KR_DSPS else {"default": u}
         rows.append({"upc": r[h["UPC"]].strip(), "artist": r[h["아티스트명"]].strip(), "album": r[h["앨범명"]].strip(),
