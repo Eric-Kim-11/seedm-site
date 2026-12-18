@@ -240,7 +240,8 @@ i.ic{background:#262626;color:#8a8a8a;font-size:13px;font-weight:700;font-style:
 .list a{display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);color:var(--fg);text-decoration:none;font-size:15px}
 .list img{width:56px;height:56px;border-radius:6px;object-fit:cover;background:var(--card)}
 .list small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
-#cc{display:block;margin:0 0 16px auto;background:#181818;color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px}
+#cc{background:#181818;color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px}
+.cb{display:flex;justify-content:flex-end;gap:8px;margin:0 0 16px}#cp{background:none;color:var(--accent);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}#cp:hover{border-color:var(--accent)}
 footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 footer a{color:var(--muted)}
 """
@@ -269,6 +270,8 @@ order(p).forEach(function(x){
   a.appendChild(s);a.appendChild(e);box.appendChild(a);
 });}
 if(sel){sel.value=p.code;sel.onchange=function(){p=D.profiles[sel.value];draw();var u=new URL(location.href);if(p.code==='kr')u.searchParams.delete('c');else u.searchParams.set('c',p.code);history.replaceState(null,'',u)}}
+var cp=document.getElementById('cp');if(cp)cp.onclick=function(){var u=new URL(location.href);u.hash='';if(p.code==='kr')u.searchParams.delete('c');else u.searchParams.set('c',p.code);var t=u.href;var ok=function(){cp.textContent='Copied \u2713';setTimeout(function(){cp.textContent='Copy link'},1500)};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){prompt('Copy',t)});else prompt('Copy',t)};
 draw();
 if(D.beacon)box.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a');if(!a)return;
   try{navigator.sendBeacon(D.beacon,JSON.stringify({slug:D.slug,dsp:a.getAttribute('data-dsp'),profile:p.code,t:Date.now()}))}catch(e){}});
@@ -306,7 +309,7 @@ def render_release(rel, profiles, beacon=""):
     dj = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (_head(title, f'{rel["artist"]}의 「{rel["title"]}」 — 지금 들어보세요 · Listen now', img_abs, url)
             + f'<body>{_top("../../")}<main>{cover_html}<h1>{escape(rel["title"])}</h1><div class="artist">{escape(rel["artist"])}</div>'
-            f'<select id="cc" aria-label="Country"><option value="kr">Korea</option><option value="jp">Japan</option><option value="us">United States</option><option value="global">Global</option></select>'
+            f'<div class="cb"><button id="cp" type="button">Copy link</button><select id="cc" aria-label="Country"><option value="kr">Korea</option><option value="jp">Japan</option><option value="us">United States</option><option value="global">Global</option></select></div>'
             f'<div id="btns">{_buttons(rel, profiles["kr"], profiles)}</div>'
             f'<footer><span>Distributed by <a href="https://seedm.net" target="_blank" rel="noopener">SeedM</a></span>'
             f'<a href="../../">New Releases</a> · <a href="../../a/{escape(rel["artist_slug"])}/">{escape(rel["artist"])}</a></footer></main>'
