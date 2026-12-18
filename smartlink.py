@@ -34,6 +34,7 @@ DSP_NAMES = {  # (ko, 그 외) 표기. 새 DSP는 여기에 한 줄만 추가
     "line_music": ("LINE MUSIC", "LINE MUSIC"), "amazon_music": ("Amazon Music", "Amazon Music"),
 }
 ICON_DSPS = ["melon", "genie", "bugs", "flo", "vibe", "youtube_music", "spotify", "apple_music", "line_music", "youtube", "itunes", "amazon_music"]   # assets/dsp/<key>.png
+ONLY_IN = {"itunes": {"jp"}}   # 이 DSP는 해당 국가에서만 노출(Apple Music과 중복)
 VERB = {"ko": "듣기", "ja": "聴く", "en": "Listen"}
 ALL_DSPS = list(DSP_NAMES)
 UA = {"User-Agent": "Mozilla/5.0 (SeedM smartlink)"}
@@ -88,7 +89,7 @@ def ordered(release, profile, profiles):
     out, seen = [], set()
     for d in seq:
         u = pick_link(links, d, cc)
-        if u and d not in seen:
+        if u and d not in seen and cc in ONLY_IN.get(d, {cc}):
             seen.add(d)
             out.append((d, u))
     return out
@@ -258,7 +259,7 @@ function order(p){
   var cc=p.code,base=(D.override&&D.override[cc])||p.order,g=D.profiles.global.order,seq=base.slice(),i;
   g.concat(D.all).forEach(function(d){if(seq.indexOf(d)<0)seq.push(d)});
   if(cc!=='kr'){var a=[],b=[];seq.forEach(function(d){(D.kr.indexOf(d)>=0&&base.indexOf(d)<0?b:a).push(d)});seq=a.concat(b)}
-  var out=[],s={};seq.forEach(function(d){var u=link(d,cc);if(u&&!s[d]){s[d]=1;out.push([d,u])}});return out;
+  var out=[],s={};seq.forEach(function(d){var u=link(d,cc);if(u&&!s[d]&&(!D.only[d]||D.only[d].indexOf(cc)>=0)){s[d]=1;out.push([d,u])}});return out;
 }
 var p=pick(),box=document.getElementById('btns'),sel=document.getElementById('cc');
 function draw(){
@@ -305,7 +306,7 @@ def render_release(rel, profiles, beacon=""):
     img_abs = f"{SITE_URL}{quote(cover)}" if cover else ""
     cover_html = f'<div class="cover"><img src="../../{escape(cover)}" alt="{escape(rel["title"])}"></div>' if cover else '<div class="cover"></div>'
     data = {"profiles": profiles, "links": {d: v for d, v in rel["links"].items() if v}, "override": rel.get("order_override") or {},
-            "kr": sorted(KR_DSPS), "all": ALL_DSPS, "names": DSP_NAMES, "verb": VERB, "icons": ICON_DSPS, "slug": rel["slug"], "beacon": beacon}
+            "kr": sorted(KR_DSPS), "all": ALL_DSPS, "names": DSP_NAMES, "verb": VERB, "icons": ICON_DSPS, "only": {k: sorted(v) for k, v in ONLY_IN.items()}, "slug": rel["slug"], "beacon": beacon}
     dj = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (_head(title, f'{rel["artist"]}의 「{rel["title"]}」 — 지금 들어보세요 · Listen now', img_abs, url)
             + f'<body>{_top("../../")}<main>{cover_html}<h1>{escape(rel["title"])}</h1><div class="artist">{escape(rel["artist"])}</div>'
