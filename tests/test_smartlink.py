@@ -100,7 +100,7 @@ class T(unittest.TestCase):
         console.log(JSON.stringify([run('?c=jp','UTC','en'),run('?c=kr','UTC','en'),run('','Asia/Tokyo','en'),
           run('','Europe/Paris','fr'),run('','America/New_York','en'),run('','Asia/Seoul','ko'),run('?c=fr','UTC','en')]));"""
         got = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
-        exp = [names(rag(), c) for c in ("jp", "kr", "jp", "global", "us", "kr", "global")]
+        exp = [names(rag(), c) for c in ("jp", "kr", "kr", "kr", "kr", "kr", "kr")]   # 기본 한국, ?c=로만 변경
         self.assertEqual(got, exp)
 
 

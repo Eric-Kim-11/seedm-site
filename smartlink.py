@@ -245,17 +245,12 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--border);font-
 footer a{color:var(--muted)}
 """
 
-# 국가 판단: ?c= → 시간대 → 브라우저 언어 → global. 재정렬만 수행(HTML은 이미 global 순서로 전부 들어 있음).
+# 국가: ?c= → 기본 한국(상단 셀렉트로 변경). 재정렬만 수행(HTML은 이미 global 순서로 전부 들어 있음).
 SCRIPT = """(function(){
 var D=window.__SL;if(!D)return;
 function pick(){
   var q=(new URLSearchParams(location.search).get('c')||'').toLowerCase();
-  if(D.profiles[q])return D.profiles[q];
-  var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
-  var l=(navigator.language||'').toLowerCase(),k;
-  for(k in D.profiles)if((D.profiles[k].timezones||[]).indexOf(tz)>=0)return D.profiles[k];
-  for(k in D.profiles)if((D.profiles[k].languages||[]).some(function(x){x=x.toLowerCase();return l===x||(x.length===2&&l.indexOf(x)===0)}))return D.profiles[k];
-  return D.profiles.global;
+  return D.profiles[q]||D.profiles.kr;
 }
 function link(d,cc){var v=D.links[d]||{};return v[cc]||v['default']||(D.kr.indexOf(d)>=0?v.kr:'')||''}
 function order(p){
@@ -312,7 +307,7 @@ def render_release(rel, profiles, beacon=""):
     return (_head(title, f'{rel["artist"]}의 「{rel["title"]}」 — 지금 들어보세요 · Listen now', img_abs, url)
             + f'<body>{_top("../../")}<main>{cover_html}<h1>{escape(rel["title"])}</h1><div class="artist">{escape(rel["artist"])}</div>'
             f'<select id="cc" aria-label="Country"><option value="kr">한국</option><option value="jp">日本</option><option value="us">United States</option><option value="global">Global</option></select>'
-            f'<div id="btns">{_buttons(rel, g, profiles)}</div>'
+            f'<div id="btns">{_buttons(rel, profiles["kr"], profiles)}</div>'
             f'<footer><span>Distributed by <a href="https://seedm.net" target="_blank" rel="noopener">SeedM</a></span>'
             f'<a href="../../">New Releases</a> · <a href="../../a/{escape(rel["artist_slug"])}/">{escape(rel["artist"])}</a></footer></main>'
             f'<script>window.__SL={dj};</script><script>{SCRIPT}</script></body></html>')
@@ -378,15 +373,16 @@ def render_share(releases):
            "li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}"
            "li b{font-weight:600}i{display:block;color:var(--muted);font-style:normal;font-size:13px;margin-top:2px}"
            "button{padding:8px 14px;font:inherit;font-size:12px;color:var(--accent);background:none;border:1px solid var(--border);border-radius:8px;cursor:pointer;white-space:nowrap}"
-           "button:hover{border-color:var(--accent)}")
+           "button:hover{border-color:var(--accent)}#cc{float:right;margin:0 0 12px 8px;background:#181818;color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px}input{width:calc(100% - 150px)}")
     js = ("const q=document.getElementById('q'),L=[...document.querySelectorAll('li')];"
           "q.oninput=()=>L.forEach(l=>l.hidden=!l.dataset.q.includes(q.value.trim().toLowerCase()));"
           "document.querySelectorAll('button').forEach(b=>b.onclick=()=>{"
-          "navigator.clipboard.writeText(new URL(b.dataset.p,location.href).href);"
+          "const u=new URL(b.dataset.p,location.href),c=document.getElementById('cc').value;if(c!=='kr')u.searchParams.set('c',c);navigator.clipboard.writeText(u.href);"
           "b.textContent='복사됨 ✓';setTimeout(()=>b.textContent='링크 복사',1500)})")
     return (f'<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="robots" content="noindex">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>SeedM 스마트링크 복사</title>'
             f'<style>{css}</style></head><body>{_top("../")}<main><h1>스마트링크 복사</h1>'
+            f'<select id="cc"><option value="kr">한국 순서</option><option value="jp">日本 순서</option><option value="us">US 순서</option><option value="global">Global 순서</option></select>'
             f'<input id="q" placeholder="아티스트 또는 앨범 검색" autofocus><ul>{rows}</ul></main><script>{js}</script></body></html>')
 
 
