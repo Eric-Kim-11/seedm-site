@@ -268,7 +268,7 @@ order(p).forEach(function(x){
   var s=document.createElement('span');s.textContent=D.names[x[0]][ko?0:1];var e=document.createElement('em');e.textContent=verb;
   a.appendChild(s);a.appendChild(e);box.appendChild(a);
 });}
-if(sel){sel.value=p.code;sel.onchange=function(){p=D.profiles[sel.value];draw()}}
+if(sel){sel.value=p.code;sel.onchange=function(){p=D.profiles[sel.value];draw();var u=new URL(location.href);if(p.code==='kr')u.searchParams.delete('c');else u.searchParams.set('c',p.code);history.replaceState(null,'',u)}}
 draw();
 if(D.beacon)box.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a');if(!a)return;
   try{navigator.sendBeacon(D.beacon,JSON.stringify({slug:D.slug,dsp:a.getAttribute('data-dsp'),profile:p.code,t:Date.now()}))}catch(e){}});
@@ -306,7 +306,7 @@ def render_release(rel, profiles, beacon=""):
     dj = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (_head(title, f'{rel["artist"]}의 「{rel["title"]}」 — 지금 들어보세요 · Listen now', img_abs, url)
             + f'<body>{_top("../../")}<main>{cover_html}<h1>{escape(rel["title"])}</h1><div class="artist">{escape(rel["artist"])}</div>'
-            f'<select id="cc" aria-label="Country"><option value="kr">한국</option><option value="jp">日本</option><option value="us">United States</option><option value="global">Global</option></select>'
+            f'<select id="cc" aria-label="Country"><option value="kr">Korea</option><option value="jp">Japan</option><option value="us">United States</option><option value="global">Global</option></select>'
             f'<div id="btns">{_buttons(rel, profiles["kr"], profiles)}</div>'
             f'<footer><span>Distributed by <a href="https://seedm.net" target="_blank" rel="noopener">SeedM</a></span>'
             f'<a href="../../">New Releases</a> · <a href="../../a/{escape(rel["artist_slug"])}/">{escape(rel["artist"])}</a></footer></main>'
@@ -382,7 +382,7 @@ def render_share(releases):
     return (f'<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="robots" content="noindex">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>SeedM 스마트링크 복사</title>'
             f'<style>{css}</style></head><body>{_top("../")}<main><h1>스마트링크 복사</h1>'
-            f'<select id="cc"><option value="kr">한국 순서</option><option value="jp">日本 순서</option><option value="us">US 순서</option><option value="global">Global 순서</option></select>'
+            f'<select id="cc"><option value="kr">Korea</option><option value="jp">Japan</option><option value="us">United States</option><option value="global">Global</option></select>'
             f'<input id="q" placeholder="아티스트 또는 앨범 검색" autofocus><ul>{rows}</ul></main><script>{js}</script></body></html>')
 
 
