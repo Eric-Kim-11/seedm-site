@@ -58,6 +58,15 @@ def auto_slug(artist, album, upc):
     return f"{slugify(artist) or 'release'}-{(upc or '')[-6:] or 'x'}"
 
 
+def unique_slug(base, upc, taken):
+    """겹치거나 3자 이하면 UPC 끝 6자리를 붙인다(그래도 겹치면 -2, -3…). taken: 이미 쓰는 슬러그(소문자)."""
+    tail = (upc or "")[-6:] or "x"
+    s, n = (f"{base}-{tail}" if len(base) <= 3 or base.lower() in taken else base), 2
+    while s.lower() in taken:
+        s, n = f"{base}-{tail}-{n}", n + 1
+    return s
+
+
 def clean_url(dsp, url):
     url = (url or "").strip()
     if not url.startswith("https://"):
@@ -177,13 +186,19 @@ def build_releases(listed, al_rows, overrides, today_str, lookup=apple_lookup, c
         al = by_upc.get(ov.get("upc", ""))
         if al and (norm(al["artist"]), norm(al["album"])) not in picked:
             picked[(norm(al["artist"]), norm(al["album"]))] = {"listed": None, "al": al}
+    # 슬러그 확정: override 이름(별칭 포함)이 먼저, 나머지는 (발매일, UPC) 순 — 먼저 나온 앨범의 주소가 나중 앨범 때문에 바뀌지 않음
+    ov_of = {o["upc"]: (s, o) for s, o in overrides.items() if o.get("upc")}
+    taken = {n.lower() for s, o in overrides.items() for n in (s, o.get("display_slug"), *(o.get("aliases") or [])) if n}
+    slugs = {}
+    for k, al in sorted(((k, p["al"]) for k, p in picked.items() if p["al"]), key=lambda x: (x[1]["release_date"], x[1]["upc"])):
+        slugs[k] = ov_of.get(al["upc"], (None,))[0] or unique_slug(auto_slug(al["artist"], al["album"], al["upc"]), al["upc"], taken)
+        taken.add(slugs[k].lower())
     out, lookups = {}, 0
     for k, p in picked.items():
         al, li = p["al"], p["listed"]
         if not al:
             continue   # AlbumLinks에 없으면 스마트링크 없음(목록은 기존 유튜브 링크 유지)
-        ov_stem, ov = next(((s, o) for s, o in overrides.items() if o.get("upc") and o["upc"] == al["upc"]), (None, {}))
-        slug = ov_stem or auto_slug(al["artist"], al["album"], al["upc"])
+        slug, ov = slugs[k], ov_of.get(al["upc"], (None, {}))[1]
         rel = {"slug": slug, "upc": al["upc"], "title": al["album"], "artist": al["artist"],
                "artist_slug": slugify(al["artist"]) or f"artist-{(al['upc'] or 'x')[-6:]}",
                "release_date": (li or al)["release_date"] if li else al["release_date"],

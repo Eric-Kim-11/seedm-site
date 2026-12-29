@@ -35,6 +35,16 @@ class T(unittest.TestCase):
         self.assertEqual(sl.auto_slug("RAG POUND", "超*生命体", "8800424310776"), "rag-pound-310776")
         self.assertEqual(sl.auto_slug("우예린", "새벽", "8800000999999"), "release-999999")
 
+    def test_slug_collision_and_short(self):
+        row = lambda upc, artist, album, date: {"upc": upc, "artist": artist, "album": album, "release_date": date, "cover_url": "", "links": {}}
+        al = [row("8800424310851", "강휘, 윤채아", "신나는 AI 트롯디스코", "2026-12-29"),
+              row("8800424310844", "강태훈, 서린", "정통 AI 트롯 뽕짝 메들리", "2026-12-29"),
+              row("8800000000022", "Band", "Hello", "2026-12-20"), row("8800000000011", "Band", "Hello!", "2026-12-10")]
+        rel = sl.build_releases([], al, {"ai": {"upc": "8800424310851"}}, "2026-12-29", lookup=lambda u: {"apple_music": {}, "itunes": {}})
+        got = {r["upc"]: s for s, r in rel.items()}
+        self.assertEqual(got, {"8800424310851": "ai", "8800424310844": "ai-310844",          # 고정한 주소 유지, 짧은 건 UPC
+                               "8800000000011": "band-hello", "8800000000022": "band-hello-000022"})   # 먼저 발매한 쪽이 유지
+
     def test_spotify_intl_stripped(self):
         self.assertEqual(sl.clean_url("spotify", "https://open.spotify.com/intl-ko/album/49nt"), "https://open.spotify.com/album/49nt")
         self.assertEqual(sl.clean_url("melon", "http://insecure"), "")
